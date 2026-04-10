@@ -12,7 +12,7 @@ from agent_governance.conf import governance_settings
 @register()
 def check_llm_backend(app_configs: object, **kwargs: object) -> list[Error | Warning]:  # type: ignore[type-arg]
     errors: list[Error | Warning] = []
-    valid_backends = {"ollama", "openai", "anthropic", "gemini"}
+    valid_backends = {"ollama", "openai", "anthropic", "gemini", "mock"}
     backend = governance_settings.LLM_BACKEND
 
     if backend not in valid_backends:

@@ -82,31 +82,35 @@ def redact_pii(
                 request = args[0]
                 
                 content_type = request.content_type if hasattr(request, "content_type") else request.META.get("CONTENT_TYPE", "")
-                
+                raw_body = request.body.decode("utf-8", errors="replace")
+                master_result.original = raw_body
+
                 if "application/json" in content_type:
                     try:
-                        raw_body = request.body.decode("utf-8", errors="replace")
                         json_data = json.loads(raw_body)
                         sanitized_json = _clean_data(json_data)
                         request.sanitized_data = sanitized_json
                         
                         # Monkey-patch raw body for legacy middleware compatibility
-                        request._redacted_body = json.dumps(sanitized_json).encode("utf-8")
-                        master_result.redacted = request._redacted_body.decode("utf-8")
+                        redacted_body_str = json.dumps(sanitized_json)
+                        request._redacted_body = redacted_body_str.encode("utf-8")
+                        master_result.redacted = redacted_body_str
                     except json.JSONDecodeError:
-                        raw_body = request.body.decode("utf-8", errors="replace")
-                        master_result = redactor.redact(raw_body, entities=entities)
-                        request.sanitized_data = master_result.redacted
-                        request._redacted_body = master_result.redacted.encode("utf-8")
+                        res = redactor.redact(raw_body, entities=entities)
+                        request.sanitized_data = res.redacted
+                        request._redacted_body = res.redacted.encode("utf-8")
+                        master_result.redacted = res.redacted
+                        master_result.entities_found.extend(res.entities_found)
+                        master_result.map_vault.update(res.map_vault)
                 else:
                     # Form URL Encoded or similar - clean POST dict
                     sanitized_post = _clean_data(dict(request.POST))
                     request.sanitized_data = sanitized_post
                     
                     # Also fallback on raw text
-                    raw_body = request.body.decode("utf-8", errors="replace")
                     res = redactor.redact(raw_body, entities=entities)
                     request._redacted_body = res.redacted.encode("utf-8")
+                    master_result.redacted = res.redacted
                     master_result.entities_found.extend(res.entities_found)
                     master_result.map_vault.update(res.map_vault)
 

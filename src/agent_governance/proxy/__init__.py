@@ -94,6 +94,7 @@ class LLMProxy:
             "openai": self._call_openai,
             "anthropic": self._call_anthropic,
             "gemini": self._call_gemini,
+            "mock": self._call_mock,
         }
 
         if active_backend not in router:
@@ -312,4 +313,22 @@ class LLMProxy:
             output_tokens=usage.candidates_token_count if usage else 0,
             latency_ms=0.0,
             raw={"model": resolved_model},
+        )
+
+    def _call_mock(
+        self,
+        prompt: str,
+        system: str,
+        model: Optional[str],
+        temperature: float,
+        max_tokens: int,
+    ) -> LLMResponse:
+        return LLMResponse(
+            content=f"I have processed your request. (Mock Response)",
+            model="mock-v1",
+            backend="mock",
+            input_tokens=len(prompt) // 4,
+            output_tokens=20,
+            latency_ms=50.0,
+            raw={},
         )

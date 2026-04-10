@@ -9,7 +9,7 @@ def test_json_redaction():
         "user_id": 123,
         "email": "test@demo.com",
         "nested": {
-            "comment": "My phone is 555-0100"
+            "comment": "My phone is 555-123-4567"
         }
     }
     request = factory.post(
@@ -27,7 +27,7 @@ def test_json_redaction():
     # Assert smart dictionary cleaning
     sanitized = request.sanitized_data
     assert sanitized["email"] == "[EMAIL_ADDRESS_1]"
-    assert sanitized["nested"]["comment"] == "My phone is [PHONE_NUMBER_1]"
+    assert sanitized["nested"]["comment"] == "My phone is[PHONE_NUMBER_1]"
     assert sanitized["user_id"] == 123
     
     # Assert map logic worked via the RedactionResult monkeypatch

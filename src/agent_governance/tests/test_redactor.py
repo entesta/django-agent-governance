@@ -15,7 +15,7 @@ class TestRegexRedactor:
     def test_redacts_email(self, redactor: RegexRedactor) -> None:
         result = redactor.redact("Contact me at john.doe@example.com please.")
         assert "john.doe@example.com" not in result.redacted
-        assert "[EMAIL_ADDRESS]" in result.redacted
+        assert "[EMAIL_ADDRESS_1]" in result.redacted
         assert "EMAIL_ADDRESS" in result.entities_found
         assert result.was_modified
 
